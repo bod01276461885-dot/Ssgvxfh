@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>المكسيكي - منصة اجتماعية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: #f0f2f5;
+            color: #1c1e21;
+            direction: rtl;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #b0b3b8; border-radius: 10px; }
+
+        /* ===== LOGIN / REGISTER ===== */
+        #auth-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #1e3c72, #2a5298);
+            padding: 20px;
+        }
+        #auth-screen .card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 40px 30px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+        #auth-screen .card h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: #2a5298;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+        #auth-screen .card p.sub {
+            text-align: center;
+            color: #606770;
+            margin-bottom: 25px;
+        }
+        #auth-screen .form-group {
+            margin-bottom: 16px;
+        }
+        #auth-screen .form-group label {
+            display: block;
+            font-weight: 700;
+            font-size: 14px;
+            color: #4b4f56;
+            margin-bottom: 4px;
+        }
+        #auth-screen .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #dddfe2;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: 'Tajawal', sans-serif;
+            background: #f7f8fa;
+            transition: 0.2s;
+        }
+        #auth-screen .form-group input:focus {
+            border-color: #2a5298;
+            background: #fff;
+            outline: none;
+        }
+        #auth-screen .btn-primary {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            background: #2a5298;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Tajawal', sans-serif;
+        }
+        #auth-screen .btn-primary:active { transform: scale(0.97); }
+        #auth-screen .toggle-link {
+            text-align: center;
+            margin-top: 16px;
+            color: #606770;
+        }
+        #auth-screen .toggle-link a {
+            color: #2a5298;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        #auth-screen .error-msg {
+            color: #d93025;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 8px;
+            min-height: 22px;
+        }
+
+        /* ===== APP SHELL ===== */
+        #app {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 700px;
+            margin: 0 auto;
+            background: #fff;
+            box-shadow: 0 0 30px rgba(0,0,0,0.08);
+            position: relative;
+            overflow: hidden;
+        }
+        #app.active { display: flex; }
+
+        /* ===== HEADER ===== */
+        .app-header {
+            background: #2a5298;
+            color: #fff;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .app-header h1 {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+        .app-header .header-actions {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+        .app-header .header-actions button {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: #fff;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+        .app-header .header-actions button:active { transform: scale(0.9); }
+        .app-header .header-actions .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.1);
+            padding: 4px 12px 4px 8px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+        .app-header .header-actions .user-badge .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #f0f2f5;
+            color: #2a5298;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 16px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 20px 80px;
+            background: #f0f2f5;
+        }
+
+        /* ===== STORIES ===== */
+        .stories-scroll {
+            display: flex;
+            gap: 12px;
+            padding: 10px 0 16px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            background: #fff;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .stories-scroll::-webkit-scrollbar { display: none; }
+        .story-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            flex-shrink: 0;
+            position: relative;
+        }
+        .story-item .story-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: 3px solid #2a5298;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 800;
+            color: #fff;
+            background: #8a8d91;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        .story-item .story-avatar .add-story {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            background: #2a5298;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #fff;
+            color: #fff;
+        }
+        .story-item .story-name {
+            font-size: 11px;
+            color: #606770;
+            max-width: 60px;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+            text-align: center;
+        }
+        .story-item .story-time { font-size: 9px; color: #8a8d91; }
+        .story-item.viewed .story-avatar { border-color: #b0b3b8; opacity: 0.7; }
+
+        /* ===== CREATE POST ===== */
+        .create-post-box {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .create-post-box .post-input-area {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+        .create-post-box .post-input-area .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #2a5298;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            flex-shrink: 0;
+            background-size: cover;
+            background-position: center;
+        }
+        .create-post-box .post-input-area textarea {
+            flex: 1;
+            border: none;
+            resize: none;
+            padding: 8px 0;
+            font-size: 16px;
+            font-family: 'Tajawal', sans-serif;
+            outline: none;
+            min-height: 50px;
+            background: transparent;
+            color: #1c1e21;
+        }
+        .create-post-box .post-input-area textarea::placeholder { color: #8a8d91; }
+        .create-post-box .post-actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-top: 10px;
+            gap: 12px;
+            border-top: 1px solid #e4e6eb;
+            padding-top: 10px;
+            flex-wrap: wrap;
+        }
+        .create-post-box .post-actions .file-label {
+            color: #606770;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .create-post-box .post-actions .file-label:hover { color: #2a5298; }
+        .create-post-box .post-actions .file-label input { display: none; }
+        .create-post-box .post-actions .btn-post {
+            background: #2a5298;
+            color: #fff;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: 0.2s;
+        }
+        .create-post-box .post-actions .btn-post:active { transform: scale(0.95); }
+
+        /* ===== POST CARD ===== */
+        .post-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            transition: 0.2s;
+        }
+        .post-card .post-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .post-card .post-header .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #2a5298;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 20px;
+            flex-shrink: 0;
+            background-size: cover;
+            background-position: center;
+            cursor: pointer;
+        }
+        .post-card .post-header .info { flex: 1; }
+        .post-card .post-header .info .name {
+            font-weight: 700;
+            font-size: 16px;
+            color: #1c1e21;
+            cursor: pointer;
+        }
+        .post-card .post-header .info .name:hover { text-decoration: underline; }
+        .post-card .post-header .info .time { font-size: 12px; color: #8a8d91; }
+        .post-card .post-header .post-actions-menu { display: flex; gap: 6px; }
+        .post-card .post-header .post-actions-menu button {
+            background: none;
+            border: none;
+            color: #8a8d91;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 4px;
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+        .post-card .post-header .post-actions-menu button:hover { background: #f0f2f5; }
+        .post-card .post-content {
+            margin-top: 10px;
+            font-size: 16px;
+            line-height: 1.6;
+            word-break: break-word;
+        }
+        .post-card .post-content img, .post-card .post-content video {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-top: 8px;
+            max-height: 500px;
+            object-fit: cover;
+        }
+        .post-card .post-content video { max-height: 400px; background: #000; }
+        .post-card .post-stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #e4e6eb;
+            font-size: 14px;
+            color: #606770;
+        }
+        .post-card .post-stats span {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: 0.2s;
+        }
+        .post-card .post-stats span.liked { color: #2a5298; font-weight: 700; }
+        .post-card .post-stats span:hover { color: #2a5298; }
+        .post-card .comments-section {
+            margin-top: 12px;
+            border-top: 1px solid #e4e6eb;
+            padding-top: 12px;
+        }
+        .post-card .comments-section .comment {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: flex-start;
+        }
+        .post-card .comments-section .comment .avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #8a8d91;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+            background-size: cover;
+            background-position: center;
+        }
+        .post-card .comments-section .comment .body {
+            background: #f0f2f5;
+            padding: 6px 12px;
+            border-radius: 12px;
+            flex: 1;
+        }
+        .post-card .comments-section .comment .body .name { font-weight: 700; font-size: 13px; }
+        .post-card .comments-section .comment .body .text { font-size: 14px; }
+        .post-card .comments-section .comment .delete-comment {
+            background: none;
+            border: none;
+            color: #d93025;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .post-card .comments-section .add-comment {
+            display: flex;
+            gap: 10px;
+            margin-top: 6px;
+        }
+        .post-card .comments-section .add-comment input {
+            flex: 1;
+            border: 1px solid #dddfe2;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-family: 'Tajawal', sans-serif;
+            outline: none;
+            font-size: 14px;
+        }
+        .post-card .comments-section .add-comment input:focus { border-color: #2a5298; }
+        .post-card .comments-section .add-comment button {
+            background: #2a5298;
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            padding: 6px 18px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+        }
+        .post-card .comments-section .add-comment button:active { transform: scale(0.95); }
+
+        /* ===== PROFILE PAGE ===== */
+        .profile-header {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .profile-header .big-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #2a5298;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: 800;
+            margin: 0 auto 10px;
+            background-size: cover;
+            background-position: center;
+            cursor: pointer;
+            border: 3px solid #e4e6eb;
+            transition: 0.2s;
+        }
+        .profile-header .big-avatar:hover { opacity: 0.8; }
+        .profile-header .name { font-size: 22px; font-weight: 800; }
+        .profile-header .username { color: #606770; }
+        .profile-header .bio {
+            margin-top: 6px;
+            color: #4b4f56;
+            cursor: pointer;
+        }
+        .profile-header .bio:hover { text-decoration: underline; }
+        .profile-header .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 14px;
+        }
+        .profile-header .stats div { text-align: center; }
+        .profile-header .stats .num { font-weight: 800; font-size: 18px; }
+        .profile-header .stats .label { font-size: 13px; color: #606770; }
+        .profile-header .follow-btn {
+            margin-top: 12px;
+            background: #2a5298;
+            color: #fff;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+        }
+        .profile-header .follow-btn.following { background: #e4e6eb; color: #1c1e21; }
+        .profile-header .follow-btn:active { transform: scale(0.95); }
+
+        /* ===== MESSENGER ===== */
+        .messenger-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            position: relative;
+        }
+        .messenger-container .messenger-header {
+            padding: 12px 16px;
+            background: #2a5298;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        .messenger-container .messenger-header .back-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .messenger-container .messenger-header .chat-name { font-weight: 700; font-size: 18px; }
+        .messenger-container .messenger-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #f0f2f5;
+        }
+        .messenger-container .messenger-body .message {
+            max-width: 80%;
+            padding: 8px 14px;
+            border-radius: 16px;
+            font-size: 15px;
+            word-break: break-word;
+            background: #fff;
+            align-self: flex-start;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+        }
+        .messenger-container .messenger-body .message.sent {
+            background: #2a5298;
+            color: #fff;
+            align-self: flex-end;
+        }
+        .messenger-container .messenger-body .message .time {
+            font-size: 10px;
+            color: #8a8d91;
+            margin-top: 4px;
+            display: block;
+        }
+        .messenger-container .messenger-body .message.sent .time { color: rgba(255,255,255,0.7); }
+        .messenger-container .messenger-footer {
+            display: flex;
+            gap: 10px;
+            padding: 12px 16px;
+            border-top: 1px solid #e4e6eb;
+            background: #fff;
+            flex-shrink: 0;
+        }
+        .messenger-container .messenger-footer input {
+            flex: 1;
+            border: 1px solid #dddfe2;
+            border-radius: 20px;
+            padding: 10px 16px;
+            font-family: 'Tajawal', sans-serif;
+            outline: none;
+            font-size: 15px;
+        }
+        .messenger-container .messenger-footer input:focus { border-color: #2a5298; }
+        .messenger-container .messenger-footer button {
+            background: #2a5298;
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 20px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+        }
+        .messenger-container .messenger-footer button:active { transform: scale(0.95); }
+
+        /* ===== CHAT LIST ===== */
+        .chat-list {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .chat-list .chat-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-bottom: 1px solid #e4e6eb;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .chat-list .chat-item:last-child { border-bottom: none; }
+        .chat-list .chat-item:hover { background: #f7f8fa; }
+        .chat-list .chat-item .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #8a8d91;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 20px;
+            color: #fff;
+            background-size: cover;
+            background-position: center;
+            flex-shrink: 0;
+        }
+        .chat-list .chat-item .info { flex: 1; min-width: 0; }
+        .chat-list .chat-item .info .name { font-weight: 700; font-size: 16px; }
+        .chat-list .chat-item .info .last-msg {
+            font-size: 14px;
+            color: #606770;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .chat-list .chat-item .info .time { font-size: 12px; color: #8a8d91; }
+        .chat-list .chat-item .unread {
+            background: #2a5298;
+            color: #fff;
+            border-radius: 50%;
+            padding: 2px 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* ===== USERS LIST ===== */
+        .users-list .user-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: #fff;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            transition: 0.15s;
+        }
+        .users-list .user-item:hover { background: #f7f8fa; }
+        .users-list .user-item .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #8a8d91;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 20px;
+            color: #fff;
+            background-size: cover;
+            background-position: center;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .users-list .user-item .info { flex: 1; min-width: 0; cursor: pointer; }
+        .users-list .user-item .info .name { font-weight: 700; font-size: 16px; }
+        .users-list .user-item .info .username { font-size: 13px; color: #606770; }
+        .users-list .user-item .follow-btn-small {
+            background: #2a5298;
+            color: #fff;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .users-list .user-item .follow-btn-small.following {
+            background: #e4e6eb;
+            color: #1c1e21;
+        }
+        .users-list .user-item .follow-btn-small:active { transform: scale(0.95); }
+
+        /* ===== SEARCH RESULTS ===== */
+        .search-results {
+            background: #fff;
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 16px;
+        }
+        .search-results .result-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid #e4e6eb;
+            cursor: pointer;
+        }
+        .search-results .result-item:last-child { border-bottom: none; }
+        .search-results .result-item .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #8a8d91;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 700;
+        }
+        .search-results .result-item .info { flex: 1; }
+        .search-results .result-item .info .name { font-weight: 700; }
+        .search-results .result-item .info .username { color: #606770; font-size: 13px; }
+
+        /* ===== ABOUT DEVELOPER ===== */
+        .about-dev {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        .about-dev h3 {
+            font-size: 18px;
+            color: #2a5298;
+            margin-bottom: 10px;
+        }
+        .about-dev .phone {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1c1e21;
+            direction: ltr;
+        }
+        .about-dev .whatsapp-btn {
+            display: inline-block;
+            margin-top: 12px;
+            background: #25D366;
+            color: #fff;
+            padding: 10px 28px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 16px;
+            transition: 0.2s;
+        }
+        .about-dev .whatsapp-btn:hover { opacity: 0.85; }
+        .about-dev .whatsapp-btn:active { transform: scale(0.95); }
+
+        /* ===== BOTTOM NAV ===== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            max-width: 700px;
+            margin: 0 auto;
+            background: #fff;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 10px 14px;
+            border-top: 1px solid #e4e6eb;
+            z-index: 20;
+        }
+        .bottom-nav .nav-item {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 12px;
+            color: #606770;
+            cursor: pointer;
+            font-family: 'Tajawal', sans-serif;
+            transition: 0.2s;
+            padding: 4px 12px;
+            gap: 2px;
+        }
+        .bottom-nav .nav-item .icon { font-size: 24px; }
+        .bottom-nav .nav-item.active { color: #2a5298; font-weight: 700; }
+        .bottom-nav .nav-item:active { transform: scale(0.9); }
+
+        /* ===== HIDDEN PAGES ===== */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1c1e21;
+            color: #fff;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-weight: 500;
+            font-size: 14px;
+            z-index: 999;
+            opacity: 0;
+            transition: 0.3s;
+            pointer-events: none;
+            white-space: nowrap;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(-8px); }
+
+        @media (max-width: 480px) {
+            .app-header h1 { font-size: 17px; }
+            .create-post-box .post-input-area textarea { font-size: 14px; }
+            .post-card .post-content { font-size: 15px; }
+            .bottom-nav .nav-item { font-size: 10px; padding: 2px 8px; }
+            .bottom-nav .nav-item .icon { font-size: 20px; }
+            .story-item .story-avatar { width: 54px; height: 54px; font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== AUTH SCREEN ===== -->
+    <div id="auth-screen">
+        <div class="card">
+            <h1>📢 المكسيكي</h1>
+            <p class="sub">عالم من أعلام مصر • تواصل مع المجتمع</p>
+            <div id="auth-form">
+                <div class="form-group">
+                    <label id="auth-label">اسم المستخدم</label>
+                    <input type="text" id="auth-username" placeholder="أدخل اسم المستخدم" />
+                </div>
+                <div class="form-group" id="phone-group" style="display:none;">
+                    <label>رقم الهاتف (واتساب)</label>
+                    <input type="tel" id="auth-phone" placeholder="مثال: 0123456789" />
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="auth-password" placeholder="••••••••" />
+                </div>
+                <button class="btn-primary" id="auth-submit">تسجيل الدخول</button>
+                <div class="error-msg" id="auth-error"></div>
+                <div class="toggle-link">
+                    <span id="auth-toggle-text">ليس لديك حساب؟</span>
+                    <a id="auth-toggle-link">إنشاء حساب جديد</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== APP SHELL ===== -->
+    <div id="app">
+        <header class="app-header">
+            <h1>📢 المكسيكي</h1>
+            <div class="header-actions">
+                <div class="user-badge" id="user-badge">
+                    <span class="avatar" id="header-avatar">أ</span>
+                    <span id="header-username" style="font-weight:600;font-size:14px;">أحمد</span>
+                </div>
+                <button id="logout-btn" title="تسجيل الخروج">🚪</button>
+            </div>
+        </header>
+
+        <div class="main-content" id="main-content">
+            <!-- HOME -->
+            <div class="page active" id="page-home">
+                <div class="stories-scroll" id="stories-container"></div>
+                <div class="create-post-box">
+                    <div class="post-input-area">
+                        <div class="avatar" id="post-avatar">أ</div>
+                        <textarea id="post-text" placeholder="ماذا يحدث؟ شارك مع المجتمع..." rows="2"></textarea>
+                    </div>
+                    <div class="post-actions">
+                        <label class="file-label">📷 <span>صورة</span><input type="file" id="post-image" accept="image/*" /></label>
+                        <label class="file-label">🎥 <span>فيديو</span><input type="file" id="post-video" accept="video/*" /></label>
+                        <button class="btn-post" id="post-submit">نشر</button>
+                    </div>
+                </div>
+                <div id="feed"></div>
+            </div>
+
+            <!-- MESSENGER -->
+            <div class="page" id="page-messenger">
+                <div class="chat-list" id="chat-list"></div>
+                <div class="search-box" style="margin-top:12px; background:#fff; border-radius:12px; padding:12px 16px; box-shadow:0 1px 3px rgba(0,0,0,0.08); display:flex; gap:10px; align-items:center;">
+                    <input type="text" id="chat-search-input" placeholder="ابحث عن أصدقاء..." style="flex:1; border:1px solid #dddfe2; border-radius:20px; padding:10px 16px; font-family:'Tajawal', sans-serif; outline:none; font-size:15px;" />
+                    <button id="chat-search-btn" style="background:#2a5298; color:#fff; border:none; border-radius:20px; padding:10px 20px; font-weight:700; cursor:pointer; font-family:'Tajawal', sans-serif;">بحث</button>
+                </div>
+                <div id="chat-search-results" class="search-results" style="display:none;"></div>
+            </div>
+
+            <!-- FRIENDS & REELS -->
+            <div class="page" id="page-friends">
+                <h2 style="margin-bottom:16px;font-size:22px;">👥 أصدقائي</h2>
+                <div id="friends-list"></div>
+                <h2 style="margin:20px 0 12px;font-size:20px;">📹 ريلز الأصدقاء</h2>
+                <div id="reels-feed"></div>
+            </div>
+
+            <!-- USERS (All registered) -->
+            <div class="page" id="page-users">
+                <h2 style="margin-bottom:16px;font-size:22px;">👤 جميع المستخدمين</h2>
+                <div id="all-users-list" class="users-list"></div>
+            </div>
+
+            <!-- PROFILE -->
+            <div class="page" id="page-profile">
+                <div class="profile-header" id="profile-header">
+                    <div class="big-avatar" id="profile-big-avatar">أ</div>
+                    <div class="name" id="profile-name">أحمد</div>
+                    <div class="username" id="profile-username">@ahmed</div>
+                    <div class="bio" id="profile-bio">مرحباً، أنا في منصة المكسيكي 🚀</div>
+                    <div class="stats">
+                        <div><div class="num" id="profile-posts-count">0</div><div class="label">منشورات</div></div>
+                        <div><div class="num" id="profile-friends-count">0</div><div class="label">أصدقاء</div></div>
+                        <div><div class="num" id="profile-views-count">0</div><div class="label">مشاهدة</div></div>
+                    </div>
+                    <button class="follow-btn" id="profile-follow-btn" style="display:none;">متابعة</button>
+                </div>
+                <div id="profile-posts"></div>
+                <!-- About Developer -->
+                <div class="about-dev">
+                    <h3>👨‍💻 حول المطور</h3>
+                    <p style="color:#606770; margin-bottom:8px;">للتواصل مع المطور</p>
+                    <div class="phone">📱 +20 1276461885</div>
+                    <a href="https://wa.me/201276461885" target="_blank" class="whatsapp-btn">💬 تواصل عبر واتساب</a>
+                    <p style="margin-top:12px; font-size:13px; color:#8a8d91;">المكسيكي • عالم من أعلام مصر</p>
+                </div>
+            </div>
+        </div>
+
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-page="home"><span class="icon">🏠</span><span>الرئيسية</span></button>
+            <button class="nav-item" data-page="messenger"><span class="icon">💬</span><span>الرسائل</span></button>
+            <button class="nav-item" data-page="friends"><span class="icon">👥</span><span>الأصدقاء</span></button>
+            <button class="nav-item" data-page="users"><span class="icon">👤</span><span>المستخدمين</span></button>
+            <button class="nav-item" data-page="profile"><span class="icon">⚙️</span><span>الملف</span></button>
+        </nav>
+    </div>
+
+    <!-- ===== STORY VIEWER ===== -->
+    <div class="story-viewer" id="story-viewer" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.92); z-index:999; align-items:center; justify-content:center; flex-direction:column; padding:20px;">
+        <button class="story-close" id="story-close" style="position:absolute; top:20px; left:20px; background:rgba(0,0,0,0.6); border:none; color:#fff; font-size:28px; width:44px; height:44px; border-radius:50%; cursor:pointer; z-index:10;">✕</button>
+        <div class="story-author" id="story-author" style="color:#fff; font-size:18px; font-weight:700; margin-bottom:12px; text-align:center;"></div>
+        <div class="story-content" id="story-content" style="max-width:400px; width:100%; border-radius:16px; overflow:hidden; position:relative;"></div>
+        <div class="story-time" id="story-time" style="color:rgba(255,255,255,0.5); font-size:12px; text-align:center; margin-top:8px;"></div>
+    </div>
+
+    <!-- ===== CHAT VIEWER ===== -->
+    <div class="story-viewer" id="chat-viewer" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:#fff; z-index:100; align-items:center; justify-content:center; flex-direction:column; padding:0;">
+        <div class="messenger-container" style="width:100%; max-width:400px; height:100vh; border-radius:0; box-shadow:none;">
+            <div class="messenger-header">
+                <button class="back-btn" id="chat-back-btn">←</button>
+                <span class="chat-name" id="chat-partner-name">المستخدم</span>
+            </div>
+            <div class="messenger-body" id="chat-messages"></div>
+            <div class="messenger-footer">
+                <input type="text" id="chat-input" placeholder="اكتب رسالة..." />
+                <button id="chat-send-btn">إرسال</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ========== DATABASE (localStorage) ==========
+            function getUsers() {
+                return JSON.parse(localStorage.getItem('vxm_users')) || [];
+            }
+            function setUsers(users) {
+                localStorage.setItem('vxm_users', JSON.stringify(users));
+            }
+            function getPosts() {
+                return JSON.parse(localStorage.getItem('vxm_posts')) || [];
+            }
+            function setPosts(posts) {
+                localStorage.setItem('vxm_posts', JSON.stringify(posts));
+            }
+            function getStories() {
+                return JSON.parse(localStorage.getItem('vxm_stories')) || [];
+            }
+            function setStories(stories) {
+                localStorage.setItem('vxm_stories', JSON.stringify(stories));
+            }
+            function getMessages() {
+                return JSON.parse(localStorage.getItem('vxm_messages')) || {};
+            }
+            function setMessages(messages) {
+                localStorage.setItem('vxm_messages', JSON.stringify(messages));
+            }
+            function getCurrentUser() {
+                return JSON.parse(localStorage.getItem('vxm_current_user'));
+            }
+            function setCurrentUser(user) {
+                localStorage.setItem('vxm_current_user', JSON.stringify(user));
+            }
+            function clearCurrentUser() {
+                localStorage.removeItem('vxm_current_user');
+            }
+
+            // ========== HELPERS ==========
+            function generateId() {
+                return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+            }
+            function timeAgo(date) {
+                const diff = Date.now() - date;
+                const seconds = Math.floor(diff / 1000);
+                if (seconds < 60) return 'الآن';
+                const minutes = Math.floor(seconds / 60);
+                if (minutes < 60) return minutes + ' دقيقة';
+                const hours = Math.floor(minutes / 60);
+                if (hours < 24) return hours + ' ساعة';
+                const days = Math.floor(hours / 24);
+                if (days < 7) return days + ' يوم';
+                return new Date(date).toLocaleDateString('ar-EG');
+            }
+            function getInitials(name) {
+                return name.charAt(0).toUpperCase();
+            }
+            function showToast(msg) {
+                const t = document.getElementById('toast');
+                t.textContent = msg;
+                t.classList.add('show');
+                clearTimeout(t._timer);
+                t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+            }
+
+            // ========== AUTH ==========
+            let isLoginMode = true;
+            function initAuth() {
+                const user = getCurrentUser();
+                if (user) {
+                    showApp(user);
+                }
+                document.getElementById('auth-toggle-link').addEventListener('click', toggleAuth);
+                document.getElementById('auth-submit').addEventListener('click', handleAuth);
+                document.getElementById('auth-password').addEventListener('keydown', e => { if (e.key === 'Enter') handleAuth(); });
+                document.getElementById('auth-username').addEventListener('keydown', e => { if (e.key === 'Enter') handleAuth(); });
+                document.getElementById('auth-phone').addEventListener('keydown', e => { if (e.key === 'Enter') handleAuth(); });
+            }
+
+            function toggleAuth() {
+                isLoginMode = !isLoginMode;
+                const btn = document.getElementById('auth-submit');
+                const link = document.getElementById('auth-toggle-link');
+                const text = document.getElementById('auth-toggle-text');
+                const label = document.getElementById('auth-label');
+                const phoneGroup = document.getElementById('phone-group');
+                if (isLoginMode) {
+                    btn.textContent = 'تسجيل الدخول';
+                    text.textContent = 'ليس لديك حساب؟';
+                    link.textContent = 'إنشاء حساب جديد';
+                    label.textContent = 'اسم المستخدم';
+                    phoneGroup.style.display = 'none';
+                } else {
+                    btn.textContent = 'إنشاء حساب';
+                    text.textContent = 'لديك حساب بالفعل؟';
+                    link.textContent = 'تسجيل الدخول';
+                    label.textContent = 'اسم المستخدم الجديد';
+                    phoneGroup.style.display = 'block';
+                }
+                document.getElementById('auth-error').textContent = '';
+            }
+
+            function handleAuth() {
+                const username = document.getElementById('auth-username').value.trim();
+                const password = document.getElementById('auth-password').value.trim();
+                const phone = document.getElementById('auth-phone').value.trim();
+                const errorEl = document.getElementById('auth-error');
+                if (!username || !password) {
+                    errorEl.textContent = 'يرجى ملء جميع الحقول';
+                    return;
+                }
+                const users = getUsers();
+                if (isLoginMode) {
+                    const user = users.find(u => u.username === username && u.password === password);
+                    if (!user) {
+                        errorEl.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة';
+                        return;
+                    }
+                    errorEl.textContent = '';
+                    setCurrentUser(user);
+                    showApp(user);
+                } else {
+                    if (users.find(u => u.username === username)) {
+                        errorEl.textContent = 'اسم المستخدم موجود بالفعل';
+                        return;
+                    }
+                    if (!phone) {
+                        errorEl.textContent = 'يرجى إدخال رقم الهاتف';
+                        return;
+                    }
+                    const newUser = {
+                        username,
+                        password,
+                        phone,
+                        name: username,
+                        bio: 'مرحباً، أنا في منصة المكسيكي 🚀',
+                        avatar: '',
+                        friends: [],
+                        profileViews: 0,
+                        createdAt: Date.now(),
+                    };
+                    users.push(newUser);
+                    setUsers(users);
+                    setCurrentUser(newUser);
+                    errorEl.textContent = '';
+                    showToast('✅ تم إنشاء الحساب بنجاح');
+                    showApp(newUser);
+                }
+            }
+
+            // ========== APP INIT ==========
+            function showApp(user) {
+                document.getElementById('auth-screen').style.display = 'none';
+                const app = document.getElementById('app');
+                app.classList.add('active');
+                document.getElementById('header-username').textContent = user.name || user.username;
+                const avatarEl = document.getElementById('header-avatar');
+                if (user.avatar && user.avatar.startsWith('data:')) {
+                    avatarEl.style.backgroundImage = `url('${user.avatar}')`;
+                    avatarEl.style.backgroundSize = 'cover';
+                    avatarEl.textContent = '';
+                } else {
+                    avatarEl.style.backgroundImage = '';
+                    avatarEl.textContent = getInitials(user.name || user.username);
+                }
+                document.getElementById('post-avatar').textContent = getInitials(user.name || user.username);
+                if (user.avatar) {
+                    document.getElementById('post-avatar').style.backgroundImage = `url('${user.avatar}')`;
+                    document.getElementById('post-avatar').style.backgroundSize = 'cover';
+                    document.getElementById('post-avatar').textContent = '';
+                }
+                renderFeed();
+                renderProfile();
+                renderStories();
+                renderChatList();
+                renderFriendsPage();
+                renderAllUsers();
+                setupAppListeners();
+                cleanStories();
+            }
+
+            // ========== STORIES ==========
+            function renderStories() {
+                const container = document.getElementById('stories-container');
+                const user = getCurrentUser();
+                if (!user) return;
+                let stories = getStories();
+                const now = Date.now();
+                stories = stories.filter(s => (now - s.createdAt) < 86400000);
+                setStories(stories);
+                let html = '';
+                html += `<div class="story-item" id="add-story-btn">
+                            <div class="story-avatar" style="background:#2a5298; border-color:#2a5298;">
+                                <span style="font-size:28px;">➕</span>
+                                <span class="add-story">+</span>
+                            </div>
+                            <div class="story-name">قصتك</div>
+                        </div>`;
+                const users = getUsers();
+                const storyUsers = {};
+                stories.forEach(s => {
+                    if (!storyUsers[s.author]) storyUsers[s.author] = [];
+                    storyUsers[s.author].push(s);
+                });
+                const authorKeys = Object.keys(storyUsers);
+                authorKeys.sort((a, b) => (a === user.username ? -1 : 1));
+                authorKeys.forEach(author => {
+                    const userObj = users.find(u => u.username === author);
+                    const name = userObj ? (userObj.name || userObj.username) : author;
+                    const avatar = userObj ? userObj.avatar : '';
+                    const latestStory = storyUsers[author].sort((a, b) => b.createdAt - a.createdAt)[0];
+                    const isViewed = latestStory.viewers && latestStory.viewers.includes(user.username);
+                    const viewedClass = isViewed ? 'viewed' : '';
+                    html += `<div class="story-item ${viewedClass}" data-author="${author}" data-story-id="${latestStory.id}">
+                                <div class="story-avatar" style="${avatar ? `background-image:url('${avatar}');background-size:cover;` : `background:#8a8d91;`}">
+                                    ${avatar ? '' : getInitials(name)}
+                                </div>
+                                <div class="story-name">${name}</div>
+                                <div class="story-time">${timeAgo(latestStory.createdAt)}</div>
+                            </div>`;
+                });
+                container.innerHTML = html;
+
+                document.getElementById('add-story-btn').addEventListener('click', function() {
+                    const input = document.createElement('input');
+                    input.type = 'file';
+                    input.accept = 'image/*,video/*';
+                    input.onchange = function(e) {
+                        const file = e.target.files[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = function(ev) {
+                            const dataUrl = ev.target.result;
+                            const story = { id: generateId(), author: user.username, content: dataUrl,
+                                type: file.type.startsWith('video') ? 'video' : 'image', createdAt: Date.now(),
+                                viewers: [] };
+                            const stories = getStories();
+                            stories.push(story);
+                            setStories(stories);
+                            renderStories();
+                            showToast('📸 تم نشر القصة');
+                        };
+                        reader.readAsDataURL(file);
+                    };
+                    input.click();
+                });
+
+                container.querySelectorAll('.story-item[data-author]').forEach(el => {
+                    el.addEventListener('click', function() {
+                        const author = this.dataset.author;
+                        const storyId = this.dataset.storyId;
+                        viewStory(author, storyId);
+                    });
+                });
+            }
+
+            function viewStory(author, storyId) {
+                const stories = getStories();
+                const story = stories.find(s => s.id === storyId);
+                if (!story) { showToast('القصة غير موجودة'); return; }
+                const user = getCurrentUser();
+                if (user && !story.viewers.includes(user.username)) {
+                    story.viewers.push(user.username);
+                    setStories(stories);
+                }
+                const viewer = document.getElementById('story-viewer');
+                const content = document.getElementById('story-content');
+                const authorEl = document.getElementById('story-author');
+                const timeEl = document.getElementById('story-time');
+                const users = getUsers();
+                const userObj = users.find(u => u.username === author);
+                authorEl.textContent = userObj ? (userObj.name || userObj.username) : author;
+                timeEl.textContent = timeAgo(story.createdAt);
+                if (story.type === 'video') {
+                    content.innerHTML = `<video controls autoplay src="${story.content}" style="width:100%;max-height:80vh;"></video>`;
+                } else {
+                    content.innerHTML = `<img src="${story.content}" style="width:100%;max-height:80vh;" />`;
+                }
+                viewer.style.display = 'flex';
+                renderStories();
+            }
+
+            document.getElementById('story-close').addEventListener('click', function() {
+                document.getElementById('story-viewer').style.display = 'none';
+                document.getElementById('story-content').innerHTML = '';
+            });
+            document.getElementById('story-viewer').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.style.display = 'none';
+                    document.getElementById('story-content').innerHTML = '';
+                }
+            });
+
+            function cleanStories() {
+                const now = Date.now();
+                let stories = getStories();
+                stories = stories.filter(s => (now - s.createdAt) < 86400000);
+                setStories(stories);
+            }
+
+            // ========== RENDER FEED ==========
+            function renderFeed() {
+                const feed = document.getElementById('feed');
+                let posts = getPosts();
+                const currentUser = getCurrentUser();
+                if (!currentUser) return;
+                posts.sort((a, b) => b.createdAt - a.createdAt);
+                const friends = currentUser.friends || [];
+                const friendsPosts = posts.filter(p => friends.includes(p.author));
+                const othersPosts = posts.filter(p => !friends.includes(p.author) && p.author !== currentUser.username);
+                const sortedPosts = [...friendsPosts, ...othersPosts];
+                let html = '';
+                if (sortedPosts.length === 0) {
+                    html = `<div style="text-align:center;padding:40px 0;color:#8a8d91;">لا توجد منشورات، تابع أصدقاءك لترى منشوراتهم!</div>`;
+                } else {
+                    sortedPosts.forEach(post => {
+                        const user = getUsers().find(u => u.username === post.author);
+                        const authorName = user ? (user.name || user.username) : post.author;
+                        const authorInitial = user ? getInitials(authorName) : getInitials(post.author);
+                        const isLiked = post.likes && post.likes.includes(currentUser.username);
+                        const likeCount = post.likes ? post.likes.length : 0;
+                        const commentCount = post.comments ? post.comments.length : 0;
+                        const avatarStyle = user && user.avatar ? `background-image:url('${user.avatar}');background-size:cover;` : '';
+                        const isFriend = friends.includes(post.author);
+                        const friendBadge = isFriend ? '⭐' : '';
+                        html += `<div class="post-card" data-post-id="${post.id}">
+                                    <div class="post-header">
+                                        <div class="avatar" style="${avatarStyle}" onclick="viewProfile('${post.author}')">${user && user.avatar ? '' : authorInitial}</div>
+                                        <div class="info">
+                                            <div class="name" onclick="viewProfile('${post.author}')">${authorName} ${friendBadge}</div>
+                                            <div class="time">${timeAgo(post.createdAt)}</div>
+                                        </div>
+                                        <div class="post-actions-menu">
+                                            ${post.author === currentUser.username ? `<button class="delete-post" title="حذف">🗑️</button>` : ''}
+                                        </div>
+                                    </div>
+                                    <div class="post-content">
+                                        ${post.text}
+                                        ${post.image ? `<img src="${post.image}" alt="صورة" />` : ''}
+                                        ${post.video ? `<video controls src="${post.video}" style="max-width:100%;max-height:400px;"></video>` : ''}
+                                    </div>
+                                    <div class="post-stats">
+                                        <span class="like-btn ${isLiked ? 'liked' : ''}" data-post="${post.id}">❤️ ${likeCount}</span>
+                                        <span>💬 ${commentCount}</span>
+                                    </div>
+                                    <div class="comments-section">
+                                        ${post.comments ? post.comments.map(c => {
+                                            const cUser = getUsers().find(u => u.username === c.author);
+                                            const cName = cUser ? (cUser.name || cUser.username) : c.author;
+                                            const cInit = cUser ? getInitials(cName) : getInitials(c.author);
+                                            const isOwnComment = c.author === currentUser.username;
+                                            const cAvatarStyle = cUser && cUser.avatar ? `background-image:url('${cUser.avatar}');background-size:cover;` : '';
+                                            return `<div class="comment" data-comment-id="${c.id}">
+                                                        <div class="avatar" style="${cAvatarStyle}">${cUser && cUser.avatar ? '' : cInit}</div>
+                                                        <div class="body">
+                                                            <div class="name">${cName}</div>
+                                                            <div class="text">${c.text}</div>
+                                                        </div>
+                                                        ${isOwnComment ? `<button class="delete-comment" data-comment="${c.id}" data-post="${post.id}">🗑️</button>` : ''}
+                                                    </div>`;
+                                        }).join('') : ''}
+                                        <div class="add-comment">
+                                            <input type="text" placeholder="اكتب تعليقاً..." class="comment-input" />
+                                            <button class="comment-submit" data-post="${post.id}">نشر</button>
+                                        </div>
+                                    </div>
+                                </div>`;
+                    });
+                }
+                feed.innerHTML = html;
+            }
+
+            // ========== RENDER PROFILE ==========
+            function renderProfile(username) {
+                const user = username ? getUsers().find(u => u.username === username) : getCurrentUser();
+                if (!user) return;
+                const isOwn = !username || username === getCurrentUser().username;
+                const avatarEl = document.getElementById('profile-big-avatar');
+                if (user.avatar && user.avatar.startsWith('data:')) {
+                    avatarEl.style.backgroundImage = `url('${user.avatar}')`;
+                    avatarEl.style.backgroundSize = 'cover';
+                    avatarEl.textContent = '';
+                } else {
+                    avatarEl.style.backgroundImage = '';
+                    avatarEl.textContent = getInitials(user.name || user.username);
+                }
+                document.getElementById('profile-name').textContent = user.name || user.username;
+                document.getElementById('profile-username').textContent = '@' + user.username;
+                document.getElementById('profile-bio').textContent = user.bio || 'مرحباً، أنا في منصة المكسيكي 🚀';
+                const posts = getPosts().filter(p => p.author === user.username);
+                document.getElementById('profile-posts-count').textContent = posts.length;
+                document.getElementById('profile-friends-count').textContent = user.friends ? user.friends.length : 0;
+                document.getElementById('profile-views-count').textContent = user.profileViews || 0;
+
+                const followBtn = document.getElementById('profile-follow-btn');
+                const currentUser = getCurrentUser();
+                if (!isOwn) {
+                    followBtn.style.display = 'block';
+                    const isFollowing = currentUser.friends && currentUser.friends.includes(user.username);
+                    followBtn.textContent = isFollowing ? 'إلغاء المتابعة' : 'متابعة';
+                    followBtn.className = 'follow-btn' + (isFollowing ? ' following' : '');
+                    followBtn.onclick = function() { toggleFollow(user.username); };
+                } else {
+                    followBtn.style.display = 'none';
+                }
+
+                const container = document.getElementById('profile-posts');
+                if (posts.length === 0) {
+                    container.innerHTML = '<div style="text-align:center;padding:20px;color:#8a8d91;">لم تنشر أي منشور بعد</div>';
+                } else {
+                    let html = '';
+                    posts.sort((a, b) => b.createdAt - a.createdAt);
+                    posts.forEach(post => {
+                        const likeCount = post.likes ? post.likes.length : 0;
+                        const commentCount = post.comments ? post.comments.length : 0;
+                        html += `<div class="post-card" style="margin-bottom:12px;">
+                                    <div class="post-header">
+                                        <div class="avatar" style="${user.avatar ? `background-image:url('${user.avatar}');background-size:cover;` : ''}">${user.avatar ? '' : getInitials(user.name || user.username)}</div>
+                                        <div class="info">
+                                            <div class="name">${user.name || user.username}</div>
+                                            <div class="time">${timeAgo(post.createdAt)}</div>
+                                        </div>
+                                    </div>
+                                    <div class="post-content">
+                                        ${post.text}
+                                        ${post.image ? `<img src="${post.image}" alt="صورة" />` : ''}
+                                        ${post.video ? `<video controls src="${post.video}" style="max-width:100%;max-height:300px;"></video>` : ''}
+                                    </div>
+                                    <div class="post-stats">
+                                        <span>❤️ ${likeCount}</span>
+                                        <span>💬 ${commentCount}</span>
+                                    </div>
+                                </div>`;
+                    });
+                    container.innerHTML = html;
+                }
+
+                if (!isOwn && user.username !== currentUser.username) {
+                    const users = getUsers();
+                    const targetUser = users.find(u => u.username === user.username);
+                    if (targetUser) {
+                        targetUser.profileViews = (targetUser.profileViews || 0) + 1;
+                        setUsers(users);
+                        document.getElementById('profile-views-count').textContent = targetUser.profileViews;
+                        showToast(`👁️ تمت مشاهدة ملف ${targetUser.name}`);
+                    }
+                }
+            }
+
+            // ========== FRIENDS & REELS ==========
+            function renderFriendsPage() {
+                const user = getCurrentUser();
+                if (!user) return;
+                const friends = user.friends || [];
+                const users = getUsers();
+                const friendsList = users.filter(u => friends.includes(u.username));
+                const container = document.getElementById('friends-list');
+                if (friendsList.length === 0) {
+                    container.innerHTML = '<div style="text-align:center;padding:20px;color:#8a8d91;">ليس لديك أصدقاء بعد، ابحث عنهم!</div>';
+                } else {
+                    let html = '';
+                    friendsList.forEach(f => {
+                        const avatarStyle = f.avatar ? `background-image:url('${f.avatar}');background-size:cover;` : '';
+                        html += `<div class="result-item" onclick="viewProfile('${f.username}')">
+                                    <div class="avatar" style="${avatarStyle}">${f.avatar ? '' : getInitials(f.name || f.username)}</div>
+                                    <div class="info">
+                                        <div class="name">${f.name || f.username}</div>
+                                        <div class="username">@${f.username}</div>
+                                    </div>
+                                </div>`;
+                    });
+                    container.innerHTML = html;
+                }
+
+                const posts = getPosts();
+                const reels = posts.filter(p => p.video && friends.includes(p.author));
+                const reelsContainer = document.getElementById('reels-feed');
+                if (reels.length === 0) {
+                    reelsContainer.innerHTML = '<div style="text-align:center;padding:20px;color:#8a8d91;">لا توجد ريلز من الأصدقاء</div>';
+                } else {
+                    let html = '';
+                    reels.sort((a, b) => b.createdAt - a.createdAt);
+                    reels.forEach(r => {
+                        const userObj = users.find(u => u.username === r.author);
+                        const name = userObj ? (userObj.name || userObj.username) : r.author;
+                        html += `<div class="post-card">
+                                    <div class="post-header"><div class="info"><div class="name">${name}</div><div class="time">${timeAgo(r.createdAt)}</div></div></div>
+                                    <div class="post-content">
+                                        <video controls src="${r.video}" style="max-width:100%;max-height:400px;"></video>
+                                        ${r.text ? `<p style="margin-top:6px;">${r.text}</p>` : ''}
+                                    </div>
+                                </div>`;
+                    });
+                    reelsContainer.innerHTML = html;
+                }
+            }
+
+            // ========== ALL USERS ==========
+            function renderAllUsers() {
+                const container = document.getElementById('all-users-list');
+                const currentUser = getCurrentUser();
+                if (!currentUser) return;
+                const users = getUsers();
+                const filtered = users.filter(u => u.username !== currentUser.username);
+                if (filtered.length === 0) {
+                    container.innerHTML = '<div style="text-align:center;padding:20px;color:#8a8d91;">لا يوجد مستخدمون آخرون حتى الآن</div>';
+                    return;
+                }
+                let html = '';
+                filtered.forEach(u => {
+                    const avatarStyle = u.avatar ? `background-image:url('${u.avatar}');background-size:cover;` : '';
+                    const isFriend = currentUser.friends && currentUser.friends.includes(u.username);
+                    html += `<div class="user-item">
+                                <div class="avatar" style="${avatarStyle}" onclick="viewProfile('${u.username}')">${u.avatar ? '' : getInitials(u.name || u.username)}</div>
+                                <div class="info" onclick="viewProfile('${u.username}')">
+                                    <div class="name">${u.name || u.username}</div>
+                                    <div class="username">@${u.username}</div>
+                                </div>
+                                <button class="follow-btn-small ${isFriend ? 'following' : ''}" data-username="${u.username}">${isFriend ? 'إلغاء المتابعة' : 'متابعة'}</button>
+                            </div>`;
+                });
+                container.innerHTML = html;
+
+                // Follow buttons
+                container.querySelectorAll('.follow-btn-small').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const username = this.dataset.username;
+                        toggleFollow(username);
+                        renderAllUsers(); // refresh
+                        renderFriendsPage();
+                    });
+                });
+            }
+
+            // ========== MESSENGER ==========
+            function renderChatList() {
+                const container = document.getElementById('chat-list');
+                const user = getCurrentUser();
+                if (!user) return;
+                const messages = getMessages();
+                const users = getUsers();
+                const partners = Object.keys(messages).filter(key => key.includes(user.username + '_') || key.includes('_' + user
+                .username));
+                const chatPartners = partners.map(key => {
+                    const parts = key.split('_');
+                    const partner = parts[0] === user.username ? parts[1] : parts[0];
+                    const lastMsg = messages[key][messages[key].length - 1];
+                    return { partner, lastMsg, key };
+                });
+                chatPartners.sort((a, b) => (b.lastMsg ? b.lastMsg.timestamp : 0) - (a.lastMsg ? a.lastMsg.timestamp : 0));
+                if (chatPartners.length === 0) {
+                    container.innerHTML = '<div style="text-align:center;padding:20px;color:#8a8d91;">لا توجد محادثات، ابدأ الدردشة مع أصدقائك!</div>';
+                    return;
+                }
+                let html = '';
+                chatPartners.forEach(cp => {
+                    const partnerUser = users.find(u => u.username === cp.partner);
+                    const name = partnerUser ? (partnerUser.name || partnerUser.username) : cp.partner;
+                    const avatar = partnerUser ? partnerUser.avatar : '';
+                    const lastText = cp.lastMsg ? cp.lastMsg.text : '';
+                    const time = cp.lastMsg ? timeAgo(cp.lastMsg.timestamp) : '';
+                    const avatarStyle = avatar ? `background-image:url('${avatar}');background-size:cover;` : '';
+                    html += `<div class="chat-item" data-partner="${cp.partner}">
+                                <div class="avatar" style="${avatarStyle}">${avatar ? '' : getInitials(name)}</div>
+                                <div class="info">
+                                    <div class="name">${name}</div>
+                                    <div class="last-msg">${lastText}</div>
+                                </div>
+                                <div class="time">${time}</div>
+                            </div>`;
+                });
+                container.innerHTML = html;
+                container.querySelectorAll('.chat-item').forEach(item => {
+                    item.addEventListener('click', function() {
+                        const partner = this.dataset.partner;
+                        openChat(partner);
+                    });
+                });
+            }
+
+            function openChat(partner) {
+                const user = getCurrentUser();
+                if (!user) return;
+                const chatViewer = document.getElementById('chat-viewer');
+                const nameEl = document.getElementById('chat-partner-name');
+                const users = getUsers();
+                const partnerUser = users.find(u => u.username === partner);
+                nameEl.textContent = partnerUser ? (partnerUser.name || partnerUser.username) : partner;
+                chatViewer.style.display = 'flex';
+                renderMessages(partner);
+                document.getElementById('chat-input').focus();
+            }
+
+            function renderMessages(partner) {
+                const user = getCurrentUser();
+                if (!user) return;
+                const key = [user.username, partner].sort().join('_');
+                const messages = getMessages();
+                const chat = messages[key] || [];
+                const container = document.getElementById('chat-messages');
+                if (chat.length === 0) {
+                    container.innerHTML = '<div style="text-align:center;padding:20px;color:#8a8d91;">لا توجد رسائل، ابدأ المحادثة!</div>';
+                    return;
+                }
+                let html = '';
+                chat.forEach(msg => {
+                    const isSent = msg.sender === user.username;
+                    html += `<div class="message ${isSent ? 'sent' : ''}">
+                                ${msg.text}
+                                <span class="time">${timeAgo(msg.timestamp)}</span>
+                            </div>`;
+                });
+                container.innerHTML = html;
+                container.scrollTop = container.scrollHeight;
+            }
+
+            function sendMessage(partner, text) {
+                if (!text.trim()) return;
+                const user = getCurrentUser();
+                if (!user) return;
+                const key = [user.username, partner].sort().join('_');
+                const messages = getMessages();
+                if (!messages[key]) messages[key] = [];
+                messages[key].push({ sender: user.username, text: text.trim(), timestamp: Date.now() });
+                setMessages(messages);
+                renderMessages(partner);
+                renderChatList();
+                document.getElementById('chat-input').value = '';
+            }
+
+            // ========== SEARCH ==========
+            function searchUsersForChat(query) {
+                const users = getUsers();
+                const current = getCurrentUser();
+                const results = users.filter(u =>
+                    u.username !== current.username &&
+                    (u.username.includes(query) || (u.name && u.name.includes(query)))
+                );
+                const container = document.getElementById('chat-search-results');
+                if (results.length === 0) {
+                    container.innerHTML = '<div style="text-align:center;padding:12px;color:#8a8d91;">لا توجد نتائج</div>';
+                } else {
+                    let html = '';
+                    results.forEach(u => {
+                        const avatarStyle = u.avatar ? `background-image:url('${u.avatar}');background-size:cover;` : '';
+                        const isFriend = current.friends && current.friends.includes(u.username);
+                        html += `<div class="result-item" onclick="openChat('${u.username}')">
+                                    <div class="avatar" style="${avatarStyle}">${u.avatar ? '' : getInitials(u.name || u.username)}</div>
+                                    <div class="info">
+                                        <div class="name">${u.name || u.username} ${isFriend ? '⭐' : ''}</div>
+                                        <div class="username">@${u.username}</div>
+                                    </div>
+                                </div>`;
+                    });
+                    container.innerHTML = html;
+                }
+                container.style.display = 'block';
+            }
+
+            // ========== FOLLOW ==========
+            function toggleFollow(username) {
+                const user = getCurrentUser();
+                if (!user) return;
+                let friends = user.friends || [];
+                const idx = friends.indexOf(username);
+                if (idx > -1) {
+                    friends.splice(idx, 1);
+                    showToast(`❌ توقفت عن متابعة ${username}`);
+                } else {
+                    friends.push(username);
+                    showToast(`✅ بدأت متابعة ${username}`);
+                }
+                user.friends = friends;
+                const users = getUsers();
+                const idxUser = users.findIndex(u => u.username === user.username);
+                if (idxUser > -1) {
+                    users[idxUser] = user;
+                    setUsers(users);
+                    setCurrentUser(user);
+                    renderProfile(username);
+                    renderFeed();
+                    renderFriendsPage();
+                    renderAllUsers();
+                    renderChatList();
+                }
+            }
+
+            // ========== CREATE POST ==========
+            function createPost(text, imageData, videoData) {
+                const user = getCurrentUser();
+                if (!user) return;
+                if (!text.trim() && !imageData && !videoData) {
+                    showToast('يرجى كتابة نص أو إضافة وسائط');
+                    return;
+                }
+                const post = {
+                    id: generateId(),
+                    author: user.username,
+                    text: text.trim(),
+                    image: imageData || null,
+                    video: videoData || null,
+                    createdAt: Date.now(),
+                    likes: [],
+                    comments: [],
+                };
+                const posts = getPosts();
+                posts.push(post);
+                setPosts(posts);
+                renderFeed();
+                renderProfile();
+                showToast('✅ تم نشر المنشور');
+            }
+
+            // ========== DELETE POST ==========
+            function deletePost(postId) {
+                let posts = getPosts();
+                const post = posts.find(p => p.id === postId);
+                if (!post) return;
+                const user = getCurrentUser();
+                if (post.author !== user.username) return;
+                if (!confirm('هل تريد حذف هذا المنشور؟')) return;
+                posts = posts.filter(p => p.id !== postId);
+                setPosts(posts);
+                renderFeed();
+                renderProfile();
+                showToast('🗑️ تم حذف المنشور');
+            }
+
+            // ========== LIKE & COMMENT ==========
+            function toggleLike(postId) {
+                const posts = getPosts();
+                const post = posts.find(p => p.id === postId);
+                if (!post) return;
+                const user = getCurrentUser();
+                if (!user) return;
+                if (!post.likes) post.likes = [];
+                const idx = post.likes.indexOf(user.username);
+                if (idx > -1) post.likes.splice(idx, 1);
+                else post.likes.push(user.username);
+                setPosts(posts);
+                renderFeed();
+            }
+
+            function addComment(postId, text) {
+                if (!text.trim()) return;
+                const user = getCurrentUser();
+                if (!user) return;
+                const posts = getPosts();
+                const post = posts.find(p => p.id === postId);
+                if (!post) return;
+                if (!post.comments) post.comments = [];
+                post.comments.push({ id: generateId(), author: user.username, text: text.trim(), createdAt: Date.now() });
+                setPosts(posts);
+                renderFeed();
+            }
+
+            function deleteComment(postId, commentId) {
+                const posts = getPosts();
+                const post = posts.find(p => p.id === postId);
+                if (!post) return;
+                const user = getCurrentUser();
+                if (!post.comments) return;
+                const comment = post.comments.find(c => c.id === commentId);
+                if (!comment || comment.author !== user.username) return;
+                post.comments = post.comments.filter(c => c.id !== commentId);
+                setPosts(posts);
+                renderFeed();
+            }
+
+            // ========== GLOBAL VIEW PROFILE ==========
+            window.viewProfile = function(username) {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                document.querySelector('[data-page="profile"]').classList.add('active');
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.getElementById('page-profile').classList.add('active');
+                renderProfile(username);
+            };
+
+            // ========== EVENT LISTENERS ==========
+            function setupAppListeners() {
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.addEventListener('click', function() {
+                        const page = this.dataset.page;
+                        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                        this.classList.add('active');
+                        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                        document.getElementById('page-' + page).classList.add('active');
+                        if (page === 'profile') renderProfile();
+                        if (page === 'home') { renderFeed();
+                            renderStories(); }
+                        if (page === 'friends') renderFriendsPage();
+                        if (page === 'messenger') renderChatList();
+                        if (page === 'users') renderAllUsers();
+                        document.getElementById('chat-search-results').style.display = 'none';
+                    });
+                });
+
+                document.getElementById('post-submit').addEventListener('click', function() {
+                    const text = document.getElementById('post-text');
+                    const imageInput = document.getElementById('post-image');
+                    const videoInput = document.getElementById('post-video');
+                    const imageFile = imageInput.files[0];
+                    const videoFile = videoInput.files[0];
+                    let imageData = null,
+                        videoData = null;
+                    const promises = [];
+                    if (imageFile) {
+                        promises.push(new Promise((resolve) => {
+                            const reader = new FileReader();
+                            reader.onload = function(e) { imageData = e.target.result;
+                                resolve(); };
+                            reader.readAsDataURL(imageFile);
+                        }));
+                    }
+                    if (videoFile) {
+                        promises.push(new Promise((resolve) => {
+                            const reader = new FileReader();
+                            reader.onload = function(e) { videoData = e.target.result;
+                                resolve(); };
+                            reader.readAsDataURL(videoFile);
+                        }));
+                    }
+                    if (promises.length === 0 && !text.value.trim()) {
+                        showToast('يرجى كتابة نص أو إضافة وسائط');
+                        return;
+                    }
+                    Promise.all(promises).then(() => {
+                        createPost(text.value, imageData, videoData);
+                        text.value = '';
+                        imageInput.value = '';
+                        videoInput.value = '';
+                    });
+                });
+
+                document.getElementById('logout-btn').addEventListener('click', function() {
+                    if (confirm('هل تريد تسجيل الخروج؟')) {
+                        clearCurrentUser();
+                        location.reload();
+                    }
+                });
+
+                document.getElementById('feed').addEventListener('click', function(e) {
+                    const likeBtn = e.target.closest('.like-btn');
+                    if (likeBtn) { toggleLike(likeBtn.dataset.post); return; }
+                    const delBtn = e.target.closest('.delete-post');
+                    if (delBtn) {
+                        const postCard = delBtn.closest('.post-card');
+                        if (postCard) deletePost(postCard.dataset.postId);
+                        return;
+                    }
+                    const delComment = e.target.closest('.delete-comment');
+                    if (delComment) {
+                        deleteComment(delComment.dataset.post, delComment.dataset.comment);
+                        return;
+                    }
+                });
+
+                document.getElementById('feed').addEventListener('click', function(e) {
+                    const btn = e.target.closest('.comment-submit');
+                    if (btn) {
+                        const postId = btn.dataset.post;
+                        const input = btn.closest('.add-comment').querySelector('.comment-input');
+                        if (input) { addComment(postId, input.value);
+                            input.value = ''; }
+                    }
+                });
+
+                document.getElementById('feed').addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        const input = e.target.closest('.comment-input');
+                        if (input) {
+                            const btn = input.closest('.add-comment').querySelector('.comment-submit');
+                            if (btn) btn.click();
+                        }
+                    }
+                });
+
+                document.getElementById('profile-big-avatar').addEventListener('click', function() {
+                    const user = getCurrentUser();
+                    if (!user) return;
+                    const username = document.getElementById('profile-username').textContent.replace('@', '');
+                    if (username !== user.username) { showToast('هذا ليس ملفك الشخصي'); return; }
+                    const input = document.createElement('input');
+                    input.type = 'file';
+                    input.accept = 'image/*';
+                    input.onchange = function(e) {
+                        const file = e.target.files[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = function(ev) {
+                            user.avatar = ev.target.result;
+                            const users = getUsers();
+                            const idx = users.findIndex(u => u.username === user.username);
+                            if (idx > -1) {
+                                users[idx] = user;
+                                setUsers(users);
+                                setCurrentUser(user);
+                                renderProfile();
+                                const avatarEl = document.getElementById('header-avatar');
+                                avatarEl.style.backgroundImage = `url('${user.avatar}')`;
+                                avatarEl.style.backgroundSize = 'cover';
+                                avatarEl.textContent = '';
+                                const postAvatar = document.getElementById('post-avatar');
+                                postAvatar.style.backgroundImage = `url('${user.avatar}')`;
+                                postAvatar.style.backgroundSize = 'cover';
+                                postAvatar.textContent = '';
+                                showToast('✅ تم تحديث الصورة');
+                            }
+                        };
+                        reader.readAsDataURL(file);
+                    };
+                    input.click();
+                });
+
+                document.getElementById('profile-bio').addEventListener('click', function() {
+                    const user = getCurrentUser();
+                    if (!user) return;
+                    const username = document.getElementById('profile-username').textContent.replace('@', '');
+                    if (username !== user.username) { showToast('هذا ليس ملفك الشخصي'); return; }
+                    const newBio = prompt('اكتب السيرة الذاتية الجديدة:', user.bio || '');
+                    if (newBio !== null) {
+                        user.bio = newBio.trim() || 'مرحباً، أنا في منصة المكسيكي 🚀';
+                        const users = getUsers();
+                        const idx = users.findIndex(u => u.username === user.username);
+                        if (idx > -1) {
+                            users[idx] = user;
+                            setUsers(users);
+                            setCurrentUser(user);
+                            renderProfile();
+                            showToast('✅ تم تحديث السيرة');
+                        }
+                    }
+                });
+
+                document.getElementById('chat-search-btn').addEventListener('click', function() {
+                    const query = document.getElementById('chat-search-input').value.trim();
+                    if (!query) { document.getElementById('chat-search-results').style.display = 'none'; return; }
+                    searchUsersForChat(query);
+                });
+                document.getElementById('chat-search-input').addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') document.getElementById('chat-search-btn').click();
+                });
+
+                document.getElementById('chat-back-btn').addEventListener('click', function() {
+                    document.getElementById('chat-viewer').style.display = 'none';
+                    document.getElementById('chat-messages').innerHTML = '';
+                    renderChatList();
+                });
+
+                document.getElementById('chat-send-btn').addEventListener('click', function() {
+                    const input = document.getElementById('chat-input');
+                    const partner = document.getElementById('chat-partner-name').textContent;
+                    const users = getUsers();
+                    const partnerUser = users.find(u => (u.name || u.username) === partner);
+                    if (partnerUser) sendMessage(partnerUser.username, input.value);
+                    else sendMessage(partner, input.value);
+                });
+                document.getElementById('chat-input').addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') document.getElementById('chat-send-btn').click();
+                });
+            }
+
+            // ========== INIT ==========
+            window.openChat = openChat;
+            initAuth();
+
+        })();
+    </script>
+</body>
+</html>
